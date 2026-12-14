@@ -1,0 +1,28 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/bandit.gd" id="1_bandit"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_bandit"]
+radius = 14.0
+
+[node name="Bandit" type="CharacterBody2D"]
+z_index = 9
+collision_layer = 16
+collision_mask = 59
+script = ExtResource("1_bandit")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_bandit")
+
+[node name="Muzzle" type="Marker2D" parent="."]
+position = Vector2(32, 0)
+
+[node name="WallCheckRay" type="RayCast2D" parent="."]
+target_position = Vector2(48, 0)
+collision_mask = 1
+enabled = true
+
+[node name="NavigationAgent2D" type="NavigationAgent2D" parent="."]
+path_desired_distance = 14.0
+target_desired_distance = 16.0
+radius = 18.0

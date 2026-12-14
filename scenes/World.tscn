@@ -1,0 +1,652 @@
+[gd_scene load_steps=32 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
+[ext_resource type="Script" path="res://scripts/combat_hud.gd" id="2_hud"]
+[ext_resource type="Script" path="res://scripts/vfx_manager.gd" id="3_vfx"]
+[ext_resource type="Script" path="res://scripts/atmosphere_controller.gd" id="4_atmo"]
+[ext_resource type="Script" path="res://scripts/saloon_door.gd" id="5_door"]
+[ext_resource type="Script" path="res://scripts/destructible_cover.gd" id="6_cover"]
+[ext_resource type="Script" path="res://scripts/shootable_prop.gd" id="7_prop"]
+[ext_resource type="PackedScene" path="res://scenes/Bandit.tscn" id="8_bandit"]
+[ext_resource type="Script" path="res://scripts/time_manager.gd" id="9_time"]
+[ext_resource type="Script" path="res://scripts/saloon_life_manager.gd" id="10_life"]
+[ext_resource type="Script" path="res://scripts/unlockable_prop.gd" id="11_unlock"]
+[ext_resource type="Script" path="res://scripts/nav_mesh_builder.gd" id="12_nav"]
+[ext_resource type="Script" path="res://scripts/quest_giver.gd" id="13_quest"]
+[ext_resource type="Script" path="res://scripts/saloon_station.gd" id="14_station"]
+[ext_resource type="Script" path="res://scripts/location_portal.gd" id="15_portal"]
+[ext_resource type="Script" path="res://scripts/saloon_ui_overlay.gd" id="16_ui"]
+[ext_resource type="Script" path="res://scripts/notice_board.gd" id="17_board"]
+[ext_resource type="Script" path="res://scripts/supply_broker.gd" id="18_broker"]
+[ext_resource type="Script" path="res://scripts/mop_station.gd" id="19_mop"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
+size = Vector2(768, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_v"]
+size = Vector2(32, 640)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_e"]
+size = Vector2(32, 256)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pillar"]
+size = Vector2(32, 32)
+
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_h"]
+polygon = PackedVector2Array(-384, -16, 384, -16, 384, 16, -384, 16)
+
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_v"]
+polygon = PackedVector2Array(-16, -320, 16, -320, 16, 320, -16, 320)
+
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_e"]
+polygon = PackedVector2Array(-16, -128, 16, -128, 16, 128, -16, 128)
+
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_pillar"]
+polygon = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_house_gate"]
+size = Vector2(48, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_house_south"]
+size = Vector2(160, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_house_side"]
+size = Vector2(16, 138)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_broker"]
+radius = 14.0
+
+[node name="World" type="Node2D"]
+
+[node name="StreetGround" type="ColorRect" parent="."]
+visible = true
+z_index = -10
+offset_left = -1140.0
+offset_top = -560.0
+offset_right = 2060.0
+offset_bottom = 1440.0
+mouse_filter = 2
+color = Color(0.7019608, 0.6039216, 0.44705883, 1)
+
+[node name="SaloonFloor" type="ColorRect" parent="."]
+visible = true
+z_index = -9
+offset_left = 128.0
+offset_top = 128.0
+offset_right = 896.0
+offset_bottom = 768.0
+mouse_filter = 2
+color = Color(0.34117648, 0.21960784, 0.1254902, 1)
+
+[node name="PlankLine1" type="ColorRect" parent="SaloonFloor"]
+offset_left = 96.0
+offset_top = 0.0
+offset_right = 98.0
+offset_bottom = 640.0
+mouse_filter = 2
+color = Color(0.23921569, 0.14901961, 0.08627451, 1)
+
+[node name="PlankLine2" type="ColorRect" parent="SaloonFloor"]
+offset_left = 208.0
+offset_top = 0.0
+offset_right = 210.0
+offset_bottom = 640.0
+mouse_filter = 2
+color = Color(0.23921569, 0.14901961, 0.08627451, 1)
+
+[node name="PlankLine3" type="ColorRect" parent="SaloonFloor"]
+offset_left = 320.0
+offset_top = 0.0
+offset_right = 322.0
+offset_bottom = 640.0
+mouse_filter = 2
+color = Color(0.23921569, 0.14901961, 0.08627451, 1)
+
+[node name="PlankLine4" type="ColorRect" parent="SaloonFloor"]
+offset_left = 432.0
+offset_top = 0.0
+offset_right = 434.0
+offset_bottom = 640.0
+mouse_filter = 2
+color = Color(0.23921569, 0.14901961, 0.08627451, 1)
+
+[node name="PlankLine5" type="ColorRect" parent="SaloonFloor"]
+offset_left = 544.0
+offset_top = 0.0
+offset_right = 546.0
+offset_bottom = 640.0
+mouse_filter = 2
+color = Color(0.23921569, 0.14901961, 0.08627451, 1)
+
+[node name="PlankLine6" type="ColorRect" parent="SaloonFloor"]
+offset_left = 656.0
+offset_top = 0.0
+offset_right = 658.0
+offset_bottom = 640.0
+mouse_filter = 2
+color = Color(0.23921569, 0.14901961, 0.08627451, 1)
+
+[node name="Walls" type="Node2D" parent="." groups=["nav_obstacles"]]
+visible = true
+
+[node name="NorthWall" type="StaticBody2D" parent="Walls"]
+position = Vector2(512, 144)
+collision_layer = 1
+collision_mask = 0
+metadata/material = "wood"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/NorthWall"]
+shape = SubResource("RectangleShape2D_wall_h")
+
+[node name="Border" type="ColorRect" parent="Walls/NorthWall"]
+offset_left = -384.0
+offset_top = -16.0
+offset_right = 384.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(0.078431375, 0.05882353, 0.047058824, 1)
+
+[node name="Fill" type="ColorRect" parent="Walls/NorthWall"]
+offset_left = -382.0
+offset_top = -14.0
+offset_right = 382.0
+offset_bottom = 14.0
+mouse_filter = 2
+color = Color(0.23921569, 0.14901961, 0.08627451, 1)
+
+[node name="Occluder" type="LightOccluder2D" parent="Walls/NorthWall"]
+occluder = SubResource("OccluderPolygon2D_h")
+
+[node name="SouthWall" type="StaticBody2D" parent="Walls"]
+position = Vector2(512, 752)
+collision_layer = 1
+collision_mask = 0
+metadata/material = "wood"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/SouthWall"]
+shape = SubResource("RectangleShape2D_wall_h")
+
+[node name="Border" type="ColorRect" parent="Walls/SouthWall"]
+offset_left = -384.0
+offset_top = -16.0
+offset_right = 384.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(0.078431375, 0.05882353, 0.047058824, 1)
+
+[node name="Fill" type="ColorRect" parent="Walls/SouthWall"]
+offset_left = -382.0
+offset_top = -14.0
+offset_right = 382.0
+offset_bottom = 14.0
+mouse_filter = 2
+color = Color(0.23921569, 0.14901961, 0.08627451, 1)
+
+[node name="Occluder" type="LightOccluder2D" parent="Walls/SouthWall"]
+occluder = SubResource("OccluderPolygon2D_h")
+
+[node name="WestWall" type="StaticBody2D" parent="Walls"]
+position = Vector2(144, 448)
+collision_layer = 1
+collision_mask = 0
+metadata/material = "wood"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/WestWall"]
+shape = SubResource("RectangleShape2D_wall_v")
+
+[node name="Border" type="ColorRect" parent="Walls/WestWall"]
+offset_left = -16.0
+offset_top = -320.0
+offset_right = 16.0
+offset_bottom = 320.0
+mouse_filter = 2
+color = Color(0.078431375, 0.05882353, 0.047058824, 1)
+
+[node name="Fill" type="ColorRect" parent="Walls/WestWall"]
+offset_left = -14.0
+offset_top = -318.0
+offset_right = 14.0
+offset_bottom = 318.0
+mouse_filter = 2
+color = Color(0.23921569, 0.14901961, 0.08627451, 1)
+
+[node name="Occluder" type="LightOccluder2D" parent="Walls/WestWall"]
+occluder = SubResource("OccluderPolygon2D_v")
+
+[node name="EastWallTop" type="StaticBody2D" parent="Walls"]
+position = Vector2(880, 256)
+collision_layer = 1
+collision_mask = 0
+metadata/material = "wood"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/EastWallTop"]
+shape = SubResource("RectangleShape2D_wall_e")
+
+[node name="Border" type="ColorRect" parent="Walls/EastWallTop"]
+offset_left = -16.0
+offset_top = -128.0
+offset_right = 16.0
+offset_bottom = 128.0
+mouse_filter = 2
+color = Color(0.078431375, 0.05882353, 0.047058824, 1)
+
+[node name="Fill" type="ColorRect" parent="Walls/EastWallTop"]
+offset_left = -14.0
+offset_top = -126.0
+offset_right = 14.0
+offset_bottom = 126.0
+mouse_filter = 2
+color = Color(0.23921569, 0.14901961, 0.08627451, 1)
+
+[node name="Occluder" type="LightOccluder2D" parent="Walls/EastWallTop"]
+occluder = SubResource("OccluderPolygon2D_e")
+
+[node name="EastWallBottom" type="StaticBody2D" parent="Walls"]
+position = Vector2(880, 640)
+collision_layer = 1
+collision_mask = 0
+metadata/material = "wood"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/EastWallBottom"]
+shape = SubResource("RectangleShape2D_wall_e")
+
+[node name="Border" type="ColorRect" parent="Walls/EastWallBottom"]
+offset_left = -16.0
+offset_top = -128.0
+offset_right = 16.0
+offset_bottom = 128.0
+mouse_filter = 2
+color = Color(0.078431375, 0.05882353, 0.047058824, 1)
+
+[node name="Fill" type="ColorRect" parent="Walls/EastWallBottom"]
+offset_left = -14.0
+offset_top = -126.0
+offset_right = 14.0
+offset_bottom = 126.0
+mouse_filter = 2
+color = Color(0.23921569, 0.14901961, 0.08627451, 1)
+
+[node name="Occluder" type="LightOccluder2D" parent="Walls/EastWallBottom"]
+occluder = SubResource("OccluderPolygon2D_e")
+
+[node name="PillarWest" type="StaticBody2D" parent="Walls"]
+position = Vector2(400, 320)
+collision_layer = 1
+collision_mask = 0
+metadata/material = "stone"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/PillarWest"]
+shape = SubResource("RectangleShape2D_pillar")
+
+[node name="Border" type="ColorRect" parent="Walls/PillarWest"]
+offset_left = -16.0
+offset_top = -16.0
+offset_right = 16.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(0.078431375, 0.05882353, 0.047058824, 1)
+
+[node name="Fill" type="ColorRect" parent="Walls/PillarWest"]
+offset_left = -14.0
+offset_top = -14.0
+offset_right = 14.0
+offset_bottom = 14.0
+mouse_filter = 2
+color = Color(0.35686275, 0.21176471, 0.13725491, 1)
+
+[node name="Occluder" type="LightOccluder2D" parent="Walls/PillarWest"]
+occluder = SubResource("OccluderPolygon2D_pillar")
+
+[node name="PillarEast" type="StaticBody2D" parent="Walls"]
+position = Vector2(700, 560)
+collision_layer = 1
+collision_mask = 0
+metadata/material = "stone"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/PillarEast"]
+shape = SubResource("RectangleShape2D_pillar")
+
+[node name="Border" type="ColorRect" parent="Walls/PillarEast"]
+offset_left = -16.0
+offset_top = -16.0
+offset_right = 16.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(0.078431375, 0.05882353, 0.047058824, 1)
+
+[node name="Fill" type="ColorRect" parent="Walls/PillarEast"]
+offset_left = -14.0
+offset_top = -14.0
+offset_right = 14.0
+offset_bottom = 14.0
+mouse_filter = 2
+color = Color(0.35686275, 0.21176471, 0.13725491, 1)
+
+[node name="Occluder" type="LightOccluder2D" parent="Walls/PillarEast"]
+occluder = SubResource("OccluderPolygon2D_pillar")
+
+[node name="Doors" type="Node2D" parent="."]
+visible = true
+
+[node name="SaloonDoorTop" type="Node2D" parent="Doors"]
+position = Vector2(896, 386)
+script = ExtResource("5_door")
+base_angle = 1.5707964
+
+[node name="SaloonDoorBottom" type="Node2D" parent="Doors"]
+position = Vector2(896, 510)
+script = ExtResource("5_door")
+base_angle = -1.5707964
+
+[node name="LowCover" type="Node2D" parent="." groups=["nav_obstacles"]]
+visible = true
+
+[node name="BarCounter" type="StaticBody2D" parent="LowCover"]
+position = Vector2(432, 244)
+z_index = 1
+script = ExtResource("6_cover")
+cover_size = Vector2(384, 48)
+
+[node name="TableA" type="StaticBody2D" parent="LowCover"]
+position = Vector2(280, 420)
+z_index = 1
+script = ExtResource("6_cover")
+cover_size = Vector2(80, 80)
+
+[node name="TableB" type="StaticBody2D" parent="LowCover"]
+position = Vector2(620, 420)
+z_index = 1
+script = ExtResource("6_cover")
+cover_size = Vector2(80, 80)
+
+[node name="TableC" type="StaticBody2D" parent="LowCover"]
+position = Vector2(300, 620)
+z_index = 1
+script = ExtResource("6_cover")
+cover_size = Vector2(80, 80)
+
+[node name="CrateA" type="StaticBody2D" parent="LowCover"]
+position = Vector2(1000, 380)
+z_index = 1
+script = ExtResource("6_cover")
+cover_size = Vector2(64, 64)
+
+[node name="CrateB" type="StaticBody2D" parent="LowCover"]
+position = Vector2(1010, 560)
+z_index = 1
+script = ExtResource("6_cover")
+cover_size = Vector2(64, 64)
+
+[node name="StreetCrateA" type="StaticBody2D" parent="LowCover"]
+position = Vector2(1140, 340)
+z_index = 1
+script = ExtResource("6_cover")
+cover_size = Vector2(64, 64)
+
+[node name="StreetCrateB" type="StaticBody2D" parent="LowCover"]
+position = Vector2(1240, 540)
+z_index = 1
+script = ExtResource("6_cover")
+cover_size = Vector2(64, 64)
+
+[node name="Props" type="Node2D" parent="."]
+visible = true
+
+[node name="Bottle1" type="StaticBody2D" parent="Props"]
+position = Vector2(300, 236)
+z_index = 3
+script = ExtResource("7_prop")
+
+[node name="Bottle2" type="StaticBody2D" parent="Props"]
+position = Vector2(372, 236)
+z_index = 3
+script = ExtResource("7_prop")
+
+[node name="Bottle3" type="StaticBody2D" parent="Props"]
+position = Vector2(500, 236)
+z_index = 3
+script = ExtResource("7_prop")
+
+[node name="Bottle4" type="StaticBody2D" parent="Props"]
+position = Vector2(596, 236)
+z_index = 3
+script = ExtResource("7_prop")
+
+[node name="Bottle5" type="StaticBody2D" parent="Props"]
+position = Vector2(620, 406)
+z_index = 3
+script = ExtResource("7_prop")
+
+[node name="BarLamp" type="StaticBody2D" parent="Props"]
+position = Vector2(536, 232)
+z_index = 3
+script = ExtResource("7_prop")
+prop_kind = "oil_lamp"
+
+[node name="DoorLamp" type="StaticBody2D" parent="Props"]
+position = Vector2(830, 452)
+z_index = 3
+script = ExtResource("7_prop")
+prop_kind = "oil_lamp"
+
+[node name="StreetLamp" type="StaticBody2D" parent="Props"]
+position = Vector2(1000, 368)
+z_index = 3
+script = ExtResource("7_prop")
+prop_kind = "oil_lamp"
+
+[node name="Bandits" type="Node2D" parent="."]
+visible = true
+
+[node name="BanditWalker" parent="Bandits" instance=ExtResource("8_bandit")]
+position = Vector2(960, 400)
+weapon_id = "walker"
+patrol_offset = Vector2(0, 140)
+
+[node name="BanditLightning" parent="Bandits" instance=ExtResource("8_bandit")]
+position = Vector2(1000, 620)
+weapon_id = "lightning"
+patrol_offset = Vector2(90, 0)
+
+[node name="BanditRifle" parent="Bandits" instance=ExtResource("8_bandit")]
+position = Vector2(1050, 240)
+weapon_id = "winchester"
+patrol_offset = Vector2(0, 120)
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(460, 440)
+
+[node name="VfxManager" type="Node2D" parent="."]
+script = ExtResource("3_vfx")
+
+[node name="TimeManager" type="Node" parent="."]
+script = ExtResource("9_time")
+
+[node name="SaloonLifeManager" type="Node" parent="."]
+script = ExtResource("10_life")
+
+[node name="SaloonNpcs" type="Node2D" parent="."]
+
+[node name="PianoProp" type="StaticBody2D" parent="." groups=["nav_obstacles"]]
+position = Vector2(210, 680)
+z_index = 1
+script = ExtResource("11_unlock")
+prop_name = "Пианино"
+required_flag = "has_piano"
+prop_size = Vector2(96, 48)
+accent_color = Color(0.88, 0.85, 0.78, 1)
+
+[node name="DartsProp" type="StaticBody2D" parent="." groups=["nav_obstacles"]]
+position = Vector2(820, 200)
+z_index = 1
+script = ExtResource("11_unlock")
+prop_name = "Дартс"
+required_flag = "has_darts"
+prop_size = Vector2(44, 20)
+accent_color = Color(0.82, 0.22, 0.18, 1)
+
+[node name="AtmosphereController" type="Node" parent="."]
+script = ExtResource("4_atmo")
+
+[node name="NavMesh" type="NavigationRegion2D" parent="."]
+script = ExtResource("12_nav")
+map_bounds = Rect2(-60, -60, 2000, 1000)
+nav_agent_radius = 20.0
+
+[node name="SpawnFromCamp" type="Marker2D" parent="."]
+position = Vector2(1520, 448)
+
+[node name="QuestGiver" type="Node2D" parent="."]
+position = Vector2(340, 560)
+script = ExtResource("13_quest")
+
+[node name="SupplyStation" type="Node2D" parent="."]
+position = Vector2(280, 180)
+script = ExtResource("14_station")
+kind = 0
+
+[node name="BedStation" type="Node2D" parent="."]
+position = Vector2(180, 520)
+script = ExtResource("14_station")
+kind = 1
+
+[node name="MopStation" type="Node2D" parent="."]
+position = Vector2(165, 310)
+script = ExtResource("19_mop")
+
+[node name="CampPortal" type="Node2D" parent="."]
+position = Vector2(1620, 448)
+script = ExtResource("15_portal")
+portal_title = "Восточная дорога: Лагерь бандитов"
+target_scene = "res://scenes/BanditCamp.tscn"
+target_spawn_name = "SpawnFromTown"
+required_flag = "camp_road_unlocked"
+
+[node name="NoticeBoard" type="Node2D" parent="."]
+position = Vector2(945, 345)
+script = ExtResource("17_board")
+
+[node name="SupplierHouse" type="Node2D" parent="." groups=["nav_obstacles"]]
+
+[node name="Floor" type="ColorRect" parent="SupplierHouse"]
+z_index = -5
+offset_left = 1160.0
+offset_top = 610.0
+offset_right = 1320.0
+offset_bottom = 740.0
+mouse_filter = 2
+color = Color(0.35, 0.24, 0.16, 1)
+
+[node name="Porch" type="ColorRect" parent="SupplierHouse"]
+z_index = -5
+offset_left = 1208.0
+offset_top = 588.0
+offset_right = 1272.0
+offset_bottom = 610.0
+mouse_filter = 2
+color = Color(0.42, 0.29, 0.19, 1)
+
+[node name="NorthWallLeft" type="StaticBody2D" parent="SupplierHouse"]
+position = Vector2(1184, 614)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SupplierHouse/NorthWallLeft"]
+shape = SubResource("RectangleShape2D_house_gate")
+
+[node name="Fill" type="ColorRect" parent="SupplierHouse/NorthWallLeft"]
+offset_left = -24.0
+offset_top = -8.0
+offset_right = 24.0
+offset_bottom = 8.0
+mouse_filter = 2
+color = Color(0.24, 0.15, 0.1, 1)
+
+[node name="NorthWallRight" type="StaticBody2D" parent="SupplierHouse"]
+position = Vector2(1296, 614)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SupplierHouse/NorthWallRight"]
+shape = SubResource("RectangleShape2D_house_gate")
+
+[node name="Fill" type="ColorRect" parent="SupplierHouse/NorthWallRight"]
+offset_left = -24.0
+offset_top = -8.0
+offset_right = 24.0
+offset_bottom = 8.0
+mouse_filter = 2
+color = Color(0.24, 0.15, 0.1, 1)
+
+[node name="SouthWall" type="StaticBody2D" parent="SupplierHouse"]
+position = Vector2(1240, 736)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SupplierHouse/SouthWall"]
+shape = SubResource("RectangleShape2D_house_south")
+
+[node name="Fill" type="ColorRect" parent="SupplierHouse/SouthWall"]
+offset_left = -80.0
+offset_top = -8.0
+offset_right = 80.0
+offset_bottom = 8.0
+mouse_filter = 2
+color = Color(0.24, 0.15, 0.1, 1)
+
+[node name="WestWall" type="StaticBody2D" parent="SupplierHouse"]
+position = Vector2(1164, 675)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SupplierHouse/WestWall"]
+shape = SubResource("RectangleShape2D_house_side")
+
+[node name="Fill" type="ColorRect" parent="SupplierHouse/WestWall"]
+offset_left = -8.0
+offset_top = -69.0
+offset_right = 8.0
+offset_bottom = 69.0
+mouse_filter = 2
+color = Color(0.24, 0.15, 0.1, 1)
+
+[node name="EastWall" type="StaticBody2D" parent="SupplierHouse"]
+position = Vector2(1316, 675)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SupplierHouse/EastWall"]
+shape = SubResource("RectangleShape2D_house_side")
+
+[node name="Fill" type="ColorRect" parent="SupplierHouse/EastWall"]
+offset_left = -8.0
+offset_top = -69.0
+offset_right = 8.0
+offset_bottom = 69.0
+mouse_filter = 2
+color = Color(0.24, 0.15, 0.1, 1)
+
+[node name="SupplyBroker" type="CharacterBody2D" parent="."]
+position = Vector2(1240, 675)
+z_index = 8
+collision_layer = 32
+collision_mask = 59
+script = ExtResource("18_broker")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SupplyBroker"]
+shape = SubResource("CircleShape2D_broker")
+
+[node name="NavigationAgent2D" type="NavigationAgent2D" parent="SupplyBroker"]
+path_desired_distance = 12.0
+target_desired_distance = 14.0
+radius = 16.0
+
+[node name="SaloonUiOverlay" type="CanvasLayer" parent="."]
+layer = 30
+script = ExtResource("16_ui")
+
+[node name="CombatHUD" type="CanvasLayer" parent="."]
+visible = true
+layer = 10
+script = ExtResource("2_hud")
+

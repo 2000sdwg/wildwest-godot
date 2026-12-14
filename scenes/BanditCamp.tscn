@@ -1,0 +1,338 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/Bandit.tscn" id="2_bandit"]
+[ext_resource type="Script" path="res://scripts/destructible_cover.gd" id="3_cover"]
+[ext_resource type="Script" path="res://scripts/shootable_prop.gd" id="4_prop"]
+[ext_resource type="Script" path="res://scripts/location_portal.gd" id="5_portal"]
+[ext_resource type="Script" path="res://scripts/nav_mesh_builder.gd" id="6_nav"]
+[ext_resource type="Script" path="res://scripts/vfx_manager.gd" id="7_vfx"]
+[ext_resource type="Script" path="res://scripts/atmosphere_controller.gd" id="8_atmo"]
+[ext_resource type="Script" path="res://scripts/bandit_camp_controller.gd" id="9_camp"]
+[ext_resource type="Script" path="res://scripts/combat_hud.gd" id="10_hud"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_border_h"]
+size = Vector2(1760, 120)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_border_v"]
+size = Vector2(120, 940)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rock"]
+size = Vector2(96, 96)
+
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_border_h"]
+polygon = PackedVector2Array(-880, -60, 880, -60, 880, 60, -880, 60)
+
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_border_v"]
+polygon = PackedVector2Array(-60, -470, 60, -470, 60, 470, -60, 470)
+
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_rock"]
+polygon = PackedVector2Array(-48, -48, 48, -48, 48, 48, -48, 48)
+
+[node name="CampWorld" type="Node2D"]
+
+[node name="CanyonGround" type="ColorRect" parent="."]
+z_index = -10
+offset_left = -100.0
+offset_top = -100.0
+offset_right = 2100.0
+offset_bottom = 1200.0
+mouse_filter = 2
+color = Color(0.6, 0.39607844, 0.26666668, 1)
+
+[node name="SpawnFromTown" type="Marker2D" parent="."]
+position = Vector2(220, 450)
+
+[node name="Obstacles" type="Node2D" parent="." groups=["nav_obstacles"]]
+
+[node name="NorthRock" type="StaticBody2D" parent="Obstacles"]
+position = Vector2(960, 90)
+collision_layer = 1
+collision_mask = 0
+metadata/material = "stone"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Obstacles/NorthRock"]
+shape = SubResource("RectangleShape2D_border_h")
+
+[node name="Border" type="ColorRect" parent="Obstacles/NorthRock"]
+offset_left = -880.0
+offset_top = -60.0
+offset_right = 880.0
+offset_bottom = 60.0
+mouse_filter = 2
+color = Color(0.35686275, 0.21176471, 0.13725491, 1)
+
+[node name="Fill" type="ColorRect" parent="Obstacles/NorthRock"]
+offset_left = -874.0
+offset_top = -54.0
+offset_right = 874.0
+offset_bottom = 54.0
+mouse_filter = 2
+color = Color(0.48235294, 0.29803923, 0.19607843, 1)
+
+[node name="Occluder" type="LightOccluder2D" parent="Obstacles/NorthRock"]
+occluder = SubResource("OccluderPolygon2D_border_h")
+
+[node name="SouthRock" type="StaticBody2D" parent="Obstacles"]
+position = Vector2(960, 910)
+collision_layer = 1
+collision_mask = 0
+metadata/material = "stone"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Obstacles/SouthRock"]
+shape = SubResource("RectangleShape2D_border_h")
+
+[node name="Border" type="ColorRect" parent="Obstacles/SouthRock"]
+offset_left = -880.0
+offset_top = -60.0
+offset_right = 880.0
+offset_bottom = 60.0
+mouse_filter = 2
+color = Color(0.35686275, 0.21176471, 0.13725491, 1)
+
+[node name="Fill" type="ColorRect" parent="Obstacles/SouthRock"]
+offset_left = -874.0
+offset_top = -54.0
+offset_right = 874.0
+offset_bottom = 54.0
+mouse_filter = 2
+color = Color(0.48235294, 0.29803923, 0.19607843, 1)
+
+[node name="Occluder" type="LightOccluder2D" parent="Obstacles/SouthRock"]
+occluder = SubResource("OccluderPolygon2D_border_h")
+
+[node name="WestRock" type="StaticBody2D" parent="Obstacles"]
+position = Vector2(90, 500)
+collision_layer = 1
+collision_mask = 0
+metadata/material = "stone"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Obstacles/WestRock"]
+shape = SubResource("RectangleShape2D_border_v")
+
+[node name="Border" type="ColorRect" parent="Obstacles/WestRock"]
+offset_left = -60.0
+offset_top = -470.0
+offset_right = 60.0
+offset_bottom = 470.0
+mouse_filter = 2
+color = Color(0.35686275, 0.21176471, 0.13725491, 1)
+
+[node name="Fill" type="ColorRect" parent="Obstacles/WestRock"]
+offset_left = -54.0
+offset_top = -464.0
+offset_right = 54.0
+offset_bottom = 464.0
+mouse_filter = 2
+color = Color(0.48235294, 0.29803923, 0.19607843, 1)
+
+[node name="Occluder" type="LightOccluder2D" parent="Obstacles/WestRock"]
+occluder = SubResource("OccluderPolygon2D_border_v")
+
+[node name="EastRock" type="StaticBody2D" parent="Obstacles"]
+position = Vector2(1830, 500)
+collision_layer = 1
+collision_mask = 0
+metadata/material = "stone"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Obstacles/EastRock"]
+shape = SubResource("RectangleShape2D_border_v")
+
+[node name="Border" type="ColorRect" parent="Obstacles/EastRock"]
+offset_left = -60.0
+offset_top = -470.0
+offset_right = 60.0
+offset_bottom = 470.0
+mouse_filter = 2
+color = Color(0.35686275, 0.21176471, 0.13725491, 1)
+
+[node name="Fill" type="ColorRect" parent="Obstacles/EastRock"]
+offset_left = -54.0
+offset_top = -464.0
+offset_right = 54.0
+offset_bottom = 464.0
+mouse_filter = 2
+color = Color(0.48235294, 0.29803923, 0.19607843, 1)
+
+[node name="Occluder" type="LightOccluder2D" parent="Obstacles/EastRock"]
+occluder = SubResource("OccluderPolygon2D_border_v")
+
+[node name="RockA" type="StaticBody2D" parent="Obstacles"]
+position = Vector2(760, 500)
+collision_layer = 1
+collision_mask = 0
+metadata/material = "stone"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Obstacles/RockA"]
+shape = SubResource("RectangleShape2D_rock")
+
+[node name="Border" type="ColorRect" parent="Obstacles/RockA"]
+offset_left = -48.0
+offset_top = -48.0
+offset_right = 48.0
+offset_bottom = 48.0
+mouse_filter = 2
+color = Color(0.35686275, 0.21176471, 0.13725491, 1)
+
+[node name="Fill" type="ColorRect" parent="Obstacles/RockA"]
+offset_left = -42.0
+offset_top = -42.0
+offset_right = 42.0
+offset_bottom = 42.0
+mouse_filter = 2
+color = Color(0.48235294, 0.29803923, 0.19607843, 1)
+
+[node name="Occluder" type="LightOccluder2D" parent="Obstacles/RockA"]
+occluder = SubResource("OccluderPolygon2D_rock")
+
+[node name="RockB" type="StaticBody2D" parent="Obstacles"]
+position = Vector2(1060, 620)
+collision_layer = 1
+collision_mask = 0
+metadata/material = "stone"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Obstacles/RockB"]
+shape = SubResource("RectangleShape2D_rock")
+
+[node name="Border" type="ColorRect" parent="Obstacles/RockB"]
+offset_left = -48.0
+offset_top = -48.0
+offset_right = 48.0
+offset_bottom = 48.0
+mouse_filter = 2
+color = Color(0.35686275, 0.21176471, 0.13725491, 1)
+
+[node name="Fill" type="ColorRect" parent="Obstacles/RockB"]
+offset_left = -42.0
+offset_top = -42.0
+offset_right = 42.0
+offset_bottom = 42.0
+mouse_filter = 2
+color = Color(0.48235294, 0.29803923, 0.19607843, 1)
+
+[node name="Occluder" type="LightOccluder2D" parent="Obstacles/RockB"]
+occluder = SubResource("OccluderPolygon2D_rock")
+
+[node name="CrateA" type="StaticBody2D" parent="Obstacles"]
+position = Vector2(600, 280)
+z_index = 1
+collision_layer = 2
+script = ExtResource("3_cover")
+cover_size = Vector2(64, 64)
+
+[node name="CrateB" type="StaticBody2D" parent="Obstacles"]
+position = Vector2(860, 380)
+z_index = 1
+collision_layer = 2
+script = ExtResource("3_cover")
+cover_size = Vector2(64, 64)
+
+[node name="CrateC" type="StaticBody2D" parent="Obstacles"]
+position = Vector2(1180, 300)
+z_index = 1
+collision_layer = 2
+script = ExtResource("3_cover")
+cover_size = Vector2(64, 64)
+
+[node name="CrateD" type="StaticBody2D" parent="Obstacles"]
+position = Vector2(700, 700)
+z_index = 1
+collision_layer = 2
+script = ExtResource("3_cover")
+cover_size = Vector2(64, 64)
+
+[node name="CrateE" type="StaticBody2D" parent="Obstacles"]
+position = Vector2(1080, 720)
+z_index = 1
+collision_layer = 2
+script = ExtResource("3_cover")
+cover_size = Vector2(64, 64)
+
+[node name="CrateF" type="StaticBody2D" parent="Obstacles"]
+position = Vector2(1380, 560)
+z_index = 1
+collision_layer = 2
+script = ExtResource("3_cover")
+cover_size = Vector2(64, 64)
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="Lamp1" type="StaticBody2D" parent="Props"]
+position = Vector2(620, 460)
+z_index = 3
+script = ExtResource("4_prop")
+prop_kind = "oil_lamp"
+
+[node name="Lamp2" type="StaticBody2D" parent="Props"]
+position = Vector2(1180, 460)
+z_index = 3
+script = ExtResource("4_prop")
+prop_kind = "oil_lamp"
+
+[node name="Lamp3" type="StaticBody2D" parent="Props"]
+position = Vector2(880, 660)
+z_index = 3
+script = ExtResource("4_prop")
+prop_kind = "oil_lamp"
+
+[node name="Bottle1" type="StaticBody2D" parent="Props"]
+position = Vector2(660, 500)
+z_index = 3
+script = ExtResource("4_prop")
+
+[node name="Bottle2" type="StaticBody2D" parent="Props"]
+position = Vector2(1140, 500)
+z_index = 3
+script = ExtResource("4_prop")
+
+[node name="ReturnPortal" type="Node2D" parent="."]
+position = Vector2(150, 450)
+script = ExtResource("5_portal")
+portal_title = "Вернуться в город"
+target_scene = "res://scenes/World.tscn"
+target_spawn_name = "SpawnFromCamp"
+required_flag = ""
+
+[node name="Bandits" type="Node2D" parent="."]
+
+[node name="CampWalker1" parent="Bandits" instance=ExtResource("2_bandit")]
+position = Vector2(760, 320)
+weapon_id = "walker"
+patrol_offset = Vector2(0, 140)
+
+[node name="CampLightning" parent="Bandits" instance=ExtResource("2_bandit")]
+position = Vector2(920, 560)
+weapon_id = "lightning"
+patrol_offset = Vector2(150, 0)
+
+[node name="CampWalker2" parent="Bandits" instance=ExtResource("2_bandit")]
+position = Vector2(1140, 380)
+weapon_id = "walker"
+patrol_offset = Vector2(-120, 80)
+
+[node name="CampRifle" parent="Bandits" instance=ExtResource("2_bandit")]
+position = Vector2(1280, 520)
+weapon_id = "winchester"
+patrol_offset = Vector2(0, -160)
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(220, 450)
+
+[node name="NavMesh" type="NavigationRegion2D" parent="."]
+script = ExtResource("6_nav")
+map_bounds = Rect2(0, 0, 1700, 1000)
+nav_agent_radius = 20.0
+
+[node name="VfxManager" type="Node2D" parent="."]
+script = ExtResource("7_vfx")
+
+[node name="AtmosphereController" type="Node" parent="."]
+script = ExtResource("8_atmo")
+
+[node name="BanditCampController" type="Node" parent="."]
+script = ExtResource("9_camp")
+
+[node name="CombatHUD" type="CanvasLayer" parent="."]
+visible = true
+layer = 10
+script = ExtResource("10_hud")
